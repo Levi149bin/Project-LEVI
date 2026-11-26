@@ -8,6 +8,7 @@ import eel
 import ollama
 import serial
 import os
+import sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 # ========== CONFIG ==========
@@ -366,6 +367,52 @@ def get_status():
       "model": MODEL,
   }
 
+ACTIVE_PROVIDER = "ollama"
+ACTIVE_MODEL = MODEL
+LAST_UNDO_ACTION = None
+
+
+@eel.expose
+def ui_raw_serial(command: str):
+  global LAST_UNDO_ACTION
+  cmd = (command or "").strip()
+  if not cmd:
+    return {"ok": False}
+  if cmd.startswith("HEAD:"):
+    LAST_UNDO_ACTION = {"type": "head_center"}
+  return {"ok": send_serial(cmd), "cmd": cmd}
+
+
+@eel.expose
+def ui_set_model(selection: str):
+  global ACTIVE_PROVIDER, ACTIVE_MODEL, MODEL
+  if not selection:
+    return {"ok": False}
+  if selection.startswith("gemini:"):
+    if not is_online():
+      return {"ok": False, "reason": "offline"}
+    ACTIVE_PROVIDER = "gemini"
+    ACTIVE_MODEL = selection.split(":", 1)[1]
+  elif selection.startswith("ollama:"):
+    ACTIVE_PROVIDER = "ollama"
+    ACTIVE_MODEL = selection.split(":", 1)[1]
+    MODEL = ACTIVE_MODEL
+  return {"ok": True, "provider": ACTIVE_PROVIDER, "model": ACTIVE_MODEL}
+
+
+@eel.expose
+def ui_undo():
+  global LAST_UNDO_ACTION
+  if LAST_UNDO_ACTION and LAST_UNDO_ACTION.get("type") == "head_center":
+    move_head(90, 90)
+    LAST_UNDO_ACTION = None
+    return {"ok": True, "message": "Re-centered pan/tilt servos to (90, 90)."}
+  return {"ok": False, "message": "No backend action available to undo."}
+
+
+@eel.expose
+def ui_exit():
+  os._exit(0) 
 
 # ========== LAUNCH ==========
 if __name__ == "__main__":

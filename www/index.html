@@ -3,44 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LEVIBOT // HUD</title>
+  <title>LEVIBOT // JARVIS HUD</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="shortcut icon" href="assets/image/maxresdefault.ico" type="image/x-icon" />
 </head>
 <body>
 
-  <!-- Subtle radial center ambient light -->
-  <div class="bg-glow"></div>
+  <!-- =========================================================
+       0. GALAXY PARTICLE BOOT OVERLAY
+       ========================================================= -->
+  <div id="boot-screen" class="boot-screen">
+    <canvas id="galaxy-canvas"></canvas>
+    <div class="boot-center">
+      <div class="boot-title">LEVIBOT <span>// SYSTEM INITIALIZATION</span></div>
+      <div class="boot-sub">LOCAL SBC + ESP32 COMPANION ARCHITECTURE</div>
+    </div>
+    <div id="boot-log" class="boot-log">
+      <div class="boot-log-title">STARTUP SEQUENCE</div>
+      <ul id="boot-steps"></ul>
+      <button class="rgb-btn boot-skip" onclick="finishBoot()">ENTER HUD</button>
+    </div>
+  </div>
 
   <!-- =========================================================
-       1. TOP STATUS BAR (Settings Gear, Brand Title, Status Pills)
+       1. AMBIENT BACKGROUND & TOP STATUS BAR
        ========================================================= -->
+  <div class="bg-glow"></div>
+
   <header class="hud-top">
-    <div class="brand">LEVIBOT <span>// OS v1.0</span>
-      <button id="settings-btn" class="icon-btn small" title="Settings" onclick="openSettings()">
+    <div class="brand">
+      <button id="settings-btn" class="icon-btn rgb-glow small" title="Settings & Customization" onclick="toggleDrawer('drawer-settings')">
         <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.5 7.5 0 0 0 .06-.94 7.5 7.5 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.6.22l2.39-.96c.49.38 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.13-.56 1.62-.94l2.39.96c.2.1.47.01.6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
       </button>
+      <span id="brand-name">LEVIBOT</span> <span id="brand-ver">// OS v2.0</span>
+    </div>
+
+    <div class="model-switch-wrap">
+      <label for="model-select">BRAIN:</label>
+      <select id="model-select" onchange="handleModelSwitch(this.value)">
+        <option value="ollama:phi4-mini">Local: phi4-mini</option>
+        <option value="ollama:qwen3.5:4b">Local: qwen3.5:4b</option>
+        <option value="gemini:gemini-2.5-flash" disabled>Cloud: Gemini (Online Only)</option>
+      </select>
     </div>
 
     <div class="pills">
       <span id="net-pill" class="pill online">● ONLINE</span>
-      <span id="esp-pill" class="pill warn">● ESP32: READY</span>
+      <span id="esp-pill" class="pill warn">● ESP32: CHECKING</span>
+      <button id="exit-btn" class="icon-btn rgb-glow small danger-hover" title="Exit LEVIBOT HUD" onclick="exitHud()">
+        <svg viewBox="0 0 24 24"><path d="M16 17l5-5-5-5v3H9v4h7v3zM4 4h8v2H6v12h6v2H4V4z"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- =========================================================
-       2. CENTER STAGE (Morphing Orb + Mochi Face + Reply + Moods)
+       2. CENTER STAGE (Siri Rings + Particle Core + Mochi Face)
        ========================================================= -->
   <main class="stage">
 
-    <!-- Morphing Blue Orb + Dasai Mochi OLED Visor -->
-    <div class="orb-container">
-      <div class="blob blob-1"></div>
-      <div class="blob blob-2"></div>
-      <div class="blob blob-3"></div>
+    <div id="orb-stage" class="orb-container">
+      <div class="siri-ring ring-1"></div>
+      <div class="siri-ring ring-2"></div>
+      <div class="siri-ring ring-3"></div>
+      <canvas id="orb-particles-canvas" width="290" height="290"></canvas>
 
       <div class="visor">
-        <div class="orb-particles"></div>
         <svg id="mochi" viewBox="0 0 300 150">
           <rect id="eye-l" class="eye" x="58" y="42" width="46" height="56" rx="20" />
           <rect id="eye-r" class="eye" x="196" y="42" width="46" height="56" rx="20" />
@@ -49,68 +76,177 @@
       </div>
     </div>
 
-    <!-- AI Text Response Box -->
+    <!-- AI Response Box -->
     <div id="ai-reply" class="glass-card reply-box">
-      Systems online. Ready for commands.
+      Systems online. Hold Ctrl+Space or say "Hey LEVI" to talk.
     </div>
 
-    <!-- Quick Expression Buttons (Add more mood buttons here) -->
+    <!-- Mood Buttons -->
     <div class="mood-bar">
-      <button onclick="setMoodAndSend('happy')">Happy</button>
-      <button onclick="setMoodAndSend('thinking')">Thinking</button>
-      <button onclick="setMoodAndSend('excited')">Excited</button>
-      <button onclick="setMoodAndSend('sleepy')">Sleepy</button>
-      <button onclick="setMoodAndSend('angry')">Angry</button>
+      <button class="rgb-btn" onclick="setMoodAndSend('happy')">Happy</button>
+      <button class="rgb-btn" onclick="setMoodAndSend('thinking')">Thinking</button>
+      <button class="rgb-btn" onclick="setMoodAndSend('excited')">Excited</button>
+      <button class="rgb-btn" onclick="setMoodAndSend('sleepy')">Sleepy</button>
+      <button class="rgb-btn" onclick="setMoodAndSend('angry')">Angry</button>
+    </div>
+
+    <!-- Capability & ESP32 Quick Action Bar -->
+    <div class="action-bar">
+      <button class="rgb-btn" onclick="toggleDrawer('drawer-esp32')">ESP32 Deck</button>
+      <button class="rgb-btn" onclick="toggleDrawer('drawer-memory')">Memory</button>
+      <button class="rgb-btn" onclick="undoLastAction()">Undo</button>
+      <button class="rgb-btn" onclick="toggleDrawer('drawer-video')">HUD Video</button>
+      <button class="rgb-btn" onclick="runBriefing()">Briefing</button>
+      <button class="rgb-btn" onclick="quickAsk('Check system telemetry and weather')">Status</button>
     </div>
 
   </main>
 
   <!-- =========================================================
-       3. BOTTOM COMMAND BAR (Text Input, Mic Button, Send Button)
+       3. BOTTOM COMMAND BAR
        ========================================================= -->
   <footer class="hud-bottom">
     <div class="glass-card input-wrap">
-      <input id="cmd-input" type="text" placeholder="type here ..." autocomplete="off" />
+      <input id="cmd-input" type="text" placeholder="Type a command or hold Ctrl+Space for PTT..." autocomplete="off" />
 
-      <button id="mic-btn" class="icon-btn" title="Voice input" onclick="toggleMic()">
+      <button id="wake-btn" class="icon-btn rgb-glow" title="Wake Word: Hey LEVI" onclick="toggleWakeWord()">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zm7 10a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.08A7 7 0 0 0 19 11z"/></svg>
+      </button>
+
+      <button id="mic-btn" class="icon-btn rgb-glow" title="Push-to-Talk (Ctrl+Space)" onclick="toggleMic()">
         <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M18 11a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z"/></svg>
       </button>
 
-      <button id="send-btn" class="icon-btn" title="Send" onclick="sendPrompt()">
+      <button id="send-btn" class="icon-btn rgb-glow" title="Send" onclick="sendPrompt()">
         <svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2v6z"/></svg>
       </button>
     </div>
   </footer>
 
   <!-- =========================================================
-       4. FLOATING ARC REACTOR BUTTON (Bottom-Right Corner)
+       4. FLOATING ARC REACTOR BUTTON & LIVE NEWS HUD
        ========================================================= -->
   <div id="reactor-wrap">
     <div class="radar-ring r1"></div>
     <div class="radar-ring r2"></div>
     <div class="tech-arc a1"></div>
     <div class="tech-arc a2"></div>
-    <button id="reactor-btn" onclick="toggleAgent()">
+    <button id="reactor-btn" title="Toggle Live Global News HUD" onclick="toggleAgent()">
       <div class="core"></div>
       <div class="core-dot"></div>
     </button>
   </div>
 
-  <!-- =========================================================
-       5. SLIDE-UP NEWS / AGENT HUD PANEL
-       ========================================================= -->
   <div id="news-hud" class="hidden">
     <div class="hud-head">
       <span id="hud-typed" class="typed"></span><span class="cursor">▊</span>
       <div class="waveform"><i></i><i></i><i></i><i></i><i></i></div>
-      <button id="mute-btn" onclick="toggleMute()" title="Mute">🔊</button>
-      <button id="hud-close" onclick="toggleAgent()">✕</button>
+      <button id="mute-btn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+      <button id="hud-close" onclick="toggleAgent()" title="Close News HUD">✕</button>
     </div>
     <div id="news-list"></div>
   </div>
 
-  <!-- Frontend Logic & Python Eel Bridge -->
+  <!-- =========================================================
+       5. FEATURE DRAWERS (ESP32 Deck, Memory, Video, Settings)
+       ========================================================= -->
+  <aside id="drawer-esp32" class="glass-card drawer hidden">
+    <div class="drawer-head">
+      <span>ESP32 PHYSICAL DECK</span>
+      <button onclick="closeDrawers()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="btn-grid">
+        <button class="rgb-btn" onclick="sendEspCmd('HEAD', '45,90')">Pan Left</button>
+        <button class="rgb-btn" onclick="sendEspCmd('HEAD', '90,90')">Center</button>
+        <button class="rgb-btn" onclick="sendEspCmd('HEAD', '135,90')">Pan Right</button>
+        <button class="rgb-btn" onclick="sendEspCmd('HEAD', '90,60')">Tilt Up</button>
+        <button class="rgb-btn" onclick="sendEspCmd('WIGGLE', '')">Wiggle</button>
+        <button class="rgb-btn" onclick="sendEspCmd('LED', 'PULSE_BLUE')">WLED Blue</button>
+      </div>
+      <div class="field">
+        <label>OLED Notification</label>
+        <div class="row">
+          <input id="esp-oled-input" type="text" placeholder="Message for 0.96 OLED..." />
+          <button class="rgb-btn" onclick="sendEspOled()">Send</button>
+        </div>
+      </div>
+      <div id="esp-telemetry" class="telemetry-box">
+        <div>Sensors: 3x Touch | ToF | 2x IR | INMP441 | RFID</div>
+        <div id="esp-last-cmd">Last CMD: NONE</div>
+      </div>
+    </div>
+  </aside>
+
+  <aside id="drawer-memory" class="glass-card drawer hidden">
+    <div class="drawer-head">
+      <span>RECALLABLE MEMORY</span>
+      <button onclick="closeDrawers()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="row">
+        <input id="mem-search-input" type="text" placeholder="Search stored facts..." oninput="renderMemories()" />
+        <button class="rgb-btn" onclick="addQuickMemory()">+ Add</button>
+      </div>
+      <input id="mem-new-input" type="text" placeholder="New fact to remember..." />
+      <ul id="memory-list" class="mem-list"></ul>
+    </div>
+  </aside>
+
+  <aside id="drawer-video" class="glass-card drawer hidden">
+    <div class="drawer-head">
+      <span>HUD VIDEO PLAYER</span>
+      <button onclick="closeDrawers()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="row">
+        <input id="video-url-input" type="text" placeholder="YouTube or .mp4 URL..." />
+        <button class="rgb-btn" onclick="loadHudVideo()">Load</button>
+      </div>
+      <div id="video-stage" class="video-stage">
+        <span class="stamp">Starts muted. Say or click Unmute for audio.</span>
+      </div>
+      <div class="row">
+        <button class="rgb-btn" onclick="toggleVideoMute()">Toggle Sound</button>
+        <button class="rgb-btn" onclick="clearHudVideo()">Stop</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside id="drawer-settings" class="glass-card drawer hidden">
+    <div class="drawer-head">
+      <span>ASSISTANT & VOICE SETTINGS</span>
+      <button onclick="closeDrawers()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label>Assistant Name</label>
+        <input id="cfg-bot-name" type="text" value="LEVI" onchange="applyCustomization()" />
+      </div>
+      <div class="field">
+        <label>User Name</label>
+        <input id="cfg-user-name" type="text" value="Bineesh" onchange="applyCustomization()" />
+      </div>
+      <div class="field">
+        <label>Accent Color</label>
+        <input id="cfg-accent" type="color" value="#38bdf8" onchange="applyCustomization()" />
+      </div>
+      <div class="field">
+        <label>Voice Profile</label>
+        <select id="cfg-voice" onchange="applyCustomization()">
+          <option value="default">Default Crisp Voice</option>
+          <option value="deep">Deep JARVIS Pitch</option>
+          <option value="fast">Brisk Tactical Pace</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="rgb-btn" onclick="clearChat()">Wipe Chat History</button>
+        <button class="rgb-btn" onclick="closeDrawers()">Done</button>
+      </div>
+    </div>
+  </aside>
+
   <script src="main.js"></script>
   <script src="/eel.js"></script>
 </body>
-</html>
+</html> 

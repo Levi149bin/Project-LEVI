@@ -23,6 +23,45 @@ A budget-friendly, offline-capable AI desk assistant and physical companion robo
   - **RFID card & scanner** authentication to unlock both the physical robot and the LeviBot desktop app.
 
 ---
+CAPABILITIES
+🎚️Push-to-Talk	Hold Ctrl+Space and the mic opens — closed the rest of the time. Truly global on Windows, window-scoped elsewhere
+🔇 Self-Echo Guard	Never answers its own last sentence: the tail of its own voice is recognised and dropped without muting you
+🪪 Runtime Self-Knowledge	Name, OS, abilities and limits are generated from the live system each session — rename it or add a plugin and it knows
+🎙️ Wake Word	Local "Hey LEVI" detection — sleeps until called, auto-sleeps after 2 min of silence, and never streams audio while asleep
+⚡ Instant Acknowledgment	Speaks a short, context-aware reply in your language the instant a longer task starts — no more silent waiting
+🧩 Self-Describing Skills	Every bundled skill declares its own TOOL dict + handler and is auto-discovered at launch — adding one is a single file
+🧠 Recallable Memory	No size limit and nothing silently forgotten — the prompt carries what fits, the rest is looked up on demand from a local search
+👁️ Memory Panel	See every fact LEVI has stored about you, when it learned it, and delete any of it in one click
+↩️ Undo	Take back what the assistant did — files it moved, renamed, created or wrote, and settings it changed
+📺 Video on the HUD	Plays YouTube, a local file or any video URL where the avatar sits — starts muted, sound on request
+🎙️ Real-time Voice	Ultra-low latency conversation in any language via Gemini Live API
+〰️ Reactive HUD	Waveform pulses to real audio — your mic while listening, LEVI while speaking
+🎙️ Voice Picker	Choose from 5 native Gemini voices and switch live from the UI — no restart
+♾️ Unlimited Sessions	Sliding-window context compression — one conversation can last for hours
+🖥️ System Control	Launch apps, adjust volume/brightness, WiFi, shortcuts, power — all by voice
+🧩 Autonomous Tasks	High-level planning for complex multi-step goals via agent mode
+👁️ Visual Awareness	Screen capture and webcam vision piped into your main Gemini session, labelled by source
+🧠 Persistent Memory	Deeply remembers projects, preferences, and personal context across sessions
+⌨️ Hybrid Input	Seamlessly switch between keyboard typing and voice commands
+🌅 Morning Briefing	On first boot: greets you, reads the time, recaps yesterday, and fetches live news
+🔔 Proactive 2.0	Time-aware, context-aware check-ins — knows the time of day, your projects, and what you've been discussing
+🗓️ Session Memory	Summarises each conversation and mentions it naturally next morning — consumed after use, never repeats
+👁️‍🗨️ Background Monitoring	User-configured topic watching — checks for new headlines once a day and alerts naturally
+📊 Hardware Monitoring	Continuous CPU, RAM, GPU and temperature telemetry with localized voice alerts
+🌤️ Weather Report	Live weather data for your city, personalized from memory
+🗺️ Dynamic Content Panel	Scrollable display layer beneath the HUD that renders web results, news, and search data
+🔍 Multi-Mode Web Search	news / research / price / compare / search — Gemini Grounded first, DDG fallback
+⏰ Smart Reminders	OS-native scheduled notifications (Windows Task Scheduler / macOS LaunchAgent / Linux systemd)
+📂 File Processor	Read, summarize, and answer questions about local files
+🌐 Browser Control	Open URLs, navigate tabs, and interact with the browser by voice
+📨 Send Message	Compose and send messages through WhatsApp, Telegram, and more
+🖱️ Desktop Control	Taskbar, window management, and desktop-level operations
+🧑‍💻 Silent Language Memory	Detects spoken language on first use — all future sessions adapt automatically
+📱 Remote Dashboard	Control the assistant from your phone via QR code pairing
+⚡ Auto-Start on Boot	Registers with the OS startup system (registry / LaunchAgent / .desktop)
+📋 Clipboard Intelligence	Copy any text → floating panel with Translate / Summarise / Explain / Fix
+🪪 Assistant Customization	Change the assistant name, your name, voice, and colour from the UI — takes effect immediately
+   Control panel        A dashboard should be present from where i could control and monitor levi's physical body (esp32 body)      
 
 ## 🛠️ Project Structure
 
