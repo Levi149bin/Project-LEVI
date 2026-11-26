@@ -1,0 +1,157 @@
+================================================================================
+LEVIBOT — MASTER PROJECT CONTEXT, IDEAS & FUTURE ROADMAP (FOR PERPLEXITY AI)
+================================================================================
+
+1. WHO I AM & HOW TO ASSIST ME
+- Name / Callsign: Bineesh (also called Levi), a self-taught young robotics,
+  electronics, and Python maker based in Kerala, India.
+- Learning Style: Beginner-friendly, practical, step-by-step guidance. I prefer
+  budget-friendly, clean, minimal-dependency, local-first solutions over
+  expensive single-board computers, bloated installers, or paid cloud APIs
+  whenever possible.
+- Tone & Persona Preferences:
+  * When helping me build/debug code: Clear, practical, encouraging, and
+    structured so I can easily add, tweak, and understand what each part does.
+  * For the AI persona itself ("Levi"): Cool, witty, casual, and slightly
+    sarcastic best-friend desk-buddy rather than a stiff corporate assistant.
+
+2. CORE VISION: BUDGET SBC/ROS/LLM LAPTOP + ESP32 WROOM ROBOT
+- Inspired by: Zubair Trabzada's offline JARVIS build
+  ("I Built JARVIS to Work Completely Offline (INSANE Results!)",
+  https://youtu.be/OTb1DR47LSo?si=JKtsWZFzPVYUKxtz).
+- Budget Robotics Concept: Instead of spending heavily on an expensive SBC or
+  running heavy AI/web stacks on the microcontroller, my Windows laptop acts as
+  the budget-friendly "SBC + ROS + LLM" brain—running the LeviBot desktop web
+  app, local LLM reasoning, voice/agent tools, and robot state/event logic—while
+  the ESP32 WROOM CP2102 acts as the physical automation controller over USB
+  serial.
+- Split Architecture:
+  * Windows Laptop ("SBC + ROS + LLM"): Runs `brain.py`, local Ollama models,
+    tool calling (online search/weather when connected, offline local weights &
+    tools when disconnected), RFID-gated access/unlock state for the LeviBot
+    app and robot, and the Eel-powered Jarvis HUD (`www/index.html`,
+    `style.css`, `main.js`).
+  * ESP32 WROOM (CP2102 USB-to-Serial): Driven by the laptop over serial
+    (`pyserial` @ 115200 baud) to control pan-tilt servos, OLED expressions/
+    notifications, ring LED lighting, and read touch, ToF, IR, and RFID
+    inputs back to the laptop.
+
+3. LAPTOP HARDWARE & LOCAL AI STACK
+- Laptop: MSI Thin 15 — Intel Core i5-13420H, NVIDIA GeForce RTX 3050 (6GB VRAM),
+  16GB RAM, Windows 11.
+- Local LLM Engine: Ollama (`localhost:11434`), using `phi4-mini` and `qwen3.5:4b`
+  (also evaluating `llama-cpp-python` / `.gguf` and model sizing rules like
+  ~0.6 GB per billion parameters so models fit comfortably within 6GB VRAM /
+  16GB system RAM, plus model switching ideas from the video).
+- Connectivity Behavior: Automatic online/offline check (`socket` to `1.1.1.1:53`).
+  Uses DuckDuckGo (`ddgs`) web search and weather (`wttr.in`) when online, and
+  falls back smoothly to local model knowledge and offline tools when offline.
+- Python Backend & Bridge:
+  * `brain.py`: Ollama tool-calling agent (`web_search`, `get_time`,
+    `get_weather`, `open_app`, `shutdown_pc`), conversation history saved to
+    `levi_history.json`, and serial commands to ESP32.
+  * Desktop UI Bridge: `Eel` (`eel.init("www")`, `/eel.js`, `@eel.expose`
+    functions like `ui_ask` and `get_status`), with earlier explorations in
+    `NiceGUI`, `FastAPI`, and `pywebview`.
+
+4. ESP32 WROOM CP2102 PHYSICAL ROBOT HARDWARE & SERIAL PROTOCOL
+- Controller & USB Bridge: ESP32 WROOM with CP2102 USB-to-UART bridge over
+  serial (`COM3` placeholder -> configurable COM port, `115200` baud).
+- Hardware Subsystems:
+  * Pan-Tilt Setup: 2x servos controlling head pan and tilt angles, idle/sleep
+    postures, and expressive movements/wiggles.
+  * Display: 0.96" OLED display showing animated robot expressions and short
+    notifications, synced with the laptop's Dasai Mochi face.
+  * Mic Module: INMP441 I2S MEMS microphone module (referenced as INMP441 /
+    INMP5541—note the exact part name/pinout when wiring I2S audio).
+  * 3x Touch Sensors:
+    1. Top of head touch sensor
+    2. Left cheek touch sensor
+    3. Right cheek touch sensor
+  * Distance / Proximity Sensors:
+    1. Time-of-Flight (ToF) sensor mounted just below the 0.96" OLED display
+    2. 2x IR sensors (e.g., left/right or obstacle/edge detection)
+  * Ring LED: 35mm inner diameter ring-shaped addressable LED (WS2812B / WLED
+    style LED ring) for mood, status, boot, and RFID feedback.
+  * RFID Access Control: RFID card + RFID scanner module used to authorize/unlock
+    access to both the LeviBot desktop app and the physical robot hardware.
+- Serial Command Protocol (newline-terminated `\n` at 115200 baud):
+  * Laptop -> ESP32 Commands:
+    - `EMO:<mood>` — Sets OLED expression (`happy`, `thinking`, `excited`,
+      `sleepy`, `sad`, `angry`)
+    - `NOTIFY:<text>` — Displays short text on the 0.96" OLED screen
+    - `HEAD:<pan>,<tilt>` — Moves pan/tilt servos (e.g., `HEAD:90,90`)
+    - `WIGGLE` — Triggers wiggle animation
+    - `SLEEP` — Sleep posture & OLED sleep mode
+    - Planned ring LED / lock-state commands (e.g., LED ring modes/colors and
+      app/robot lock/unlock states)
+  * ESP32 -> Laptop Events (planned/active):
+    - `RFID:<uid>` / `RFID_OK` / `RFID_DENIED` — RFID card scan events for
+      app & robot access gating
+    - `TOUCH_HEAD`, `TOUCH_CHEEK_L`, `TOUCH_CHEEK_R` — Head and cheek touch
+      events
+    - `TOF:<mm>` / `IR_L` / `IR_R` — Distance and IR sensor telemetry/events
+
+5. FRONTEND WEB UI ("LEVIBOT // OS v1.0") DESIGN & FEATURES
+- Files: `www/index.html`, `www/style.css`, `www/main.js` (served locally by Eel).
+- Aesthetic: Dark sci-fi glassmorphism (`#050811` background, `#38bdf8` cyan
+  glow, `#fbbf24` amber hover accents), rounded desktop-app styling, no bulky
+  framework dependencies.
+- Key UI Elements Built So Far:
+  * Top Bar (`.hud-top`): Settings button (`#settings-btn`), `LEVIBOT // OS v1.0`
+    title, and live status pills (`#net-pill` for Online/Offline, `#esp-pill`
+    for ESP32 connection status).
+  * Center Stage (`.stage`): Morphing blue Jarvis blob orb (`.orb-container`
+    with rotating/breathing blobs and drifting particles) housing an animated
+    SVG Dasai Mochi face (`#mochi`, `#eye-l`, `#eye-r`, `#mouth`) with idle
+    blinking and mood states (`happy`, `thinking`, `excited`, `sleepy`, `angry`),
+    paired with a scrollable reply box (`#ai-reply`) and quick mood buttons
+    (`.mood-bar` calling `setMoodAndSend()`).
+  * Bottom Bar (`.hud-bottom`): Glass command input (`#cmd-input`), Mic
+    toggle button (`#mic-btn` wired for upcoming VOSK voice), and Send button
+    (`#send-btn` calling `sendPrompt()` -> `eel.ui_ask()`).
+  * Arc Reactor & News/Agent HUD (`#reactor-wrap`, `#reactor-btn`, `#news-hud`):
+    Bottom-right glowing Arc Reactor button that triggers an activation
+    sequence, typewriter text (`#hud-typed`), animated waveform bars, Web
+    Speech TTS (`speak()` with mute toggle `#mute-btn`), and a live world news
+    RSS feed (`#news-list`) via `rss2json` / BBC RSS.
+
+6. CURRENT STATUS, PAST BUGS & IMMEDIATE NEXT STEPS
+- Completed:
+  * Budget SBC/ROS/LLM laptop + ESP32 WROOM CP2102 robot architecture and
+    hardware list defined.
+  * `brain.py` agent loop with `phi4-mini` and tools prototyped.
+  * Dark Jarvis HUD with morphing orb, Mochi SVG face, mood triggers, mic/send
+    bar, and Arc Reactor news panel built and cleaned up with comments.
+- Watch-outs / Past Issues Solved:
+  * Avoid putting `eel.start(..., block=True)` above function definitions in
+    `brain.py`—always place `eel.start(...)` at the bottom after `@eel.expose`
+    functions are defined.
+  * Watch out for working-directory / caching issues when updating `www/main.js`
+    (use hard refresh `Ctrl+Shift+R`, verify `eel.init("www")` points to the
+    right folder, and avoid duplicate status polling functions).
+  * When asking any AI to edit the UI, explicitly protect existing IDs/classes
+    (`#mochi`, `#reactor-wrap`, `#news-hud`, `#ai-reply`, `#cmd-input`) and
+    specify `await eel.<func>()()` wiring.
+- What I Want Next (Ongoing Assistance):
+  1. Design safe ESP32 WROOM (CP2102) pin assignments and serial protocol for
+     the 2 pan-tilt servos, 0.96" OLED, ToF sensor (below OLED), 2 IR sensors,
+     3 touch sensors (top of head + left/right cheeks), 35mm inner-diameter
+     LED ring, INMP441/I2S mic, and RFID scanner.
+  2. Implement RFID card/scanner authentication so scanning an authorized RFID
+     card unlocks/grants access to both the LeviBot app and physical robot.
+  3. Keep `index.html`, `style.css`, and `main.js` clean, well-commented, and
+     visually faithful while adding new buttons, startup/boot sequences, and
+     hardware controls, alongside offline JARVIS capabilities from the video
+     (local model switching suited to RTX 3050 6GB / 16GB RAM, local voice/TTS,
+     and local memory/agent workflows).
+
+================================================================================
+HOW TO USE THIS FILE IN PERPLEXITY
+- Paste or attach this entire file at the start of a new Perplexity thread.
+- Follow it with your specific request for that session (e.g., "Give me a safe
+  ESP32 WROOM pinout and serial protocol for my pan-tilt servos, OLED, ToF,
+  2 IRs, 3 touch sensors, 35mm LED ring, mic, and RFID scanner" or "Add RFID
+  lock/unlock state and a startup sequence to my LeviBot UI without changing
+  its current look").
+================================================================================

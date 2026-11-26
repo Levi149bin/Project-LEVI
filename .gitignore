@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+levi_history.json
+levi_log.txt
+desktop.ini 

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEVIBOT // HUD</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="shortcut icon" href="assets/image/maxresdefault.ico" type="image/x-icon" />
+</head>
+<body>
+
+  <!-- Subtle radial center ambient light -->
+  <div class="bg-glow"></div>
+
+  <!-- =========================================================
+       1. TOP STATUS BAR (Settings Gear, Brand Title, Status Pills)
+       ========================================================= -->
+  <header class="hud-top">
+    <div class="brand">LEVIBOT <span>// OS v1.0</span>
+      <button id="settings-btn" class="icon-btn small" title="Settings" onclick="openSettings()">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.5 7.5 0 0 0 .06-.94 7.5 7.5 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.6.22l2.39-.96c.49.38 1.04.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.58-.24 1.13-.56 1.62-.94l2.39.96c.2.1.47.01.6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      </button>
+    </div>
+
+    <div class="pills">
+      <span id="net-pill" class="pill online">● ONLINE</span>
+      <span id="esp-pill" class="pill warn">● ESP32: READY</span>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. CENTER STAGE (Morphing Orb + Mochi Face + Reply + Moods)
+       ========================================================= -->
+  <main class="stage">
+
+    <!-- Morphing Blue Orb + Dasai Mochi OLED Visor -->
+    <div class="orb-container">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+
+      <div class="visor">
+        <div class="orb-particles"></div>
+        <svg id="mochi" viewBox="0 0 300 150">
+          <rect id="eye-l" class="eye" x="58" y="42" width="46" height="56" rx="20" />
+          <rect id="eye-r" class="eye" x="196" y="42" width="46" height="56" rx="20" />
+          <path id="mouth" d="M 134 102 Q 150 116 166 102" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- AI Text Response Box -->
+    <div id="ai-reply" class="glass-card reply-box">
+      Systems online. Ready for commands.
+    </div>
+
+    <!-- Quick Expression Buttons (Add more mood buttons here) -->
+    <div class="mood-bar">
+      <button onclick="setMoodAndSend('happy')">Happy</button>
+      <button onclick="setMoodAndSend('thinking')">Thinking</button>
+      <button onclick="setMoodAndSend('excited')">Excited</button>
+      <button onclick="setMoodAndSend('sleepy')">Sleepy</button>
+      <button onclick="setMoodAndSend('angry')">Angry</button>
+    </div>
+
+  </main>
+
+  <!-- =========================================================
+       3. BOTTOM COMMAND BAR (Text Input, Mic Button, Send Button)
+       ========================================================= -->
+  <footer class="hud-bottom">
+    <div class="glass-card input-wrap">
+      <input id="cmd-input" type="text" placeholder="type here ..." autocomplete="off" />
+
+      <button id="mic-btn" class="icon-btn" title="Voice input" onclick="toggleMic()">
+        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M18 11a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.94V22h2v-3.06A8 8 0 0 0 20 11h-2z"/></svg>
+      </button>
+
+      <button id="send-btn" class="icon-btn" title="Send" onclick="sendPrompt()">
+        <svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2v6z"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       4. FLOATING ARC REACTOR BUTTON (Bottom-Right Corner)
+       ========================================================= -->
+  <div id="reactor-wrap">
+    <div class="radar-ring r1"></div>
+    <div class="radar-ring r2"></div>
+    <div class="tech-arc a1"></div>
+    <div class="tech-arc a2"></div>
+    <button id="reactor-btn" onclick="toggleAgent()">
+      <div class="core"></div>
+      <div class="core-dot"></div>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       5. SLIDE-UP NEWS / AGENT HUD PANEL
+       ========================================================= -->
+  <div id="news-hud" class="hidden">
+    <div class="hud-head">
+      <span id="hud-typed" class="typed"></span><span class="cursor">▊</span>
+      <div class="waveform"><i></i><i></i><i></i><i></i><i></i></div>
+      <button id="mute-btn" onclick="toggleMute()" title="Mute">🔊</button>
+      <button id="hud-close" onclick="toggleAgent()">✕</button>
+    </div>
+    <div id="news-list"></div>
+  </div>
+
+  <!-- Frontend Logic & Python Eel Bridge -->
+  <script src="main.js"></script>
+  <script src="/eel.js"></script>
+</body>
+</html>
