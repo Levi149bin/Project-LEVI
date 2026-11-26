@@ -1,4 +1,4 @@
-# 🤖 Project LEVI (`LEVIBOT // OS v1.0`)
+# 🤖 Project LEVI (`LEVIBOT // OS v1.0`)*on progress
 
 A budget-friendly, offline-capable AI desk assistant and physical companion robot. My laptop acts as the central compute/LLM brain (`LEVIBOT // OS`), communicating over USB-to-TTL serial with an **ESP32 WROOM (CP2102)** physical robot body equipped with pan-tilt servos, an animated OLED face, sensors, and RFID access control.
 
