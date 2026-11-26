@@ -63,3 +63,6 @@ python brain.py
 [ ] Full sensor fusion (3× touch, ToF, dual IR, WS2812B ring) & RFID card unlock flow
 
 [ ] Final 3D-printed enclosure & wiring schematic 
+
+#####IMPORTANT#######
+This project is still in progress and has not been completed.A lot of progress is still remaining
